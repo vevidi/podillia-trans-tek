@@ -1,6 +1,40 @@
 ---
+import { nav, url } from '../nav';
+import { company, services } from '../data/site';
+import Icon from './Icon.astro';
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
-  <div class="container">© {year} Назва компанії</div>
+  <div class="container footer-grid">
+    <div>
+      <img src={url('logo-white.svg')} alt="Podillia Trans Tek" width="216" height="44" class="footer-logo" />
+      <p>Надійний партнер у вантажних перевезеннях по Україні та Європі. Власний автопарк, прозорі умови, контроль кожного рейсу.</p>
+    </div>
+    <div>
+      <h3>Навігація</h3>
+      <ul>
+        <li><a href={url('')}>Головна</a></li>
+        {nav.map((item) => <li><a href={url(item.href)}>{item.label}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h3>Послуги</h3>
+      <ul>{services.map((s) => <li><a href={url('services/')}>{s.title.join(' ')}</a></li>)}</ul>
+    </div>
+    <div>
+      <h3>Контакти</h3>
+      <ul class="contacts">
+        <li><Icon name="pin" size={18} />{company.address}</li>
+        <li><Icon name="phone" size={18} /><a href={company.phoneHref}>{company.phone}</a></li>
+        <li><Icon name="mail" size={18} /><a href={`mailto:${company.email}`}>{company.email}</a></li>
+        <li><Icon name="clock" size={18} />{company.hours}</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container">
+      <span>© {year} {company.name}. Всі права захищені.</span>
+      <a href={company.facebook} aria-label="Facebook"><Icon name="facebook" size={18} /></a>
+    </div>
+  </div>
 </footer>

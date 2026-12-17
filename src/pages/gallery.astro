@@ -1,12 +1,55 @@
 ---
+import { Image, getImage } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
-const items = Array.from({ length: 9 }, (_, i) => i + 1);
+import PageHero from '../components/PageHero.astro';
+import Heading from '../components/Heading.astro';
+import Icon from '../components/Icon.astro';
+import { photos, gallery } from '../photos';
+const full = await Promise.all(gallery.map((src) => getImage({ src, width: 1600 })));
 ---
-<Layout title="Галерея">
-  <h1>Галерея</h1>
-  <section id="gallery">
-    <div class="grid">
-      {items.map((n) => <div class="placeholder">Фото {n}</div>)}
+<Layout title="Галерея — Podillia Trans Tek">
+  <PageHero title="Галерея" image={photos['truck-13']} />
+
+  <section class="section">
+    <div class="container">
+      <Heading title={['Наш', 'автопарк']} center />
+      <ul class="gallery">
+        {gallery.map((src, i) => (
+          <li>
+            <a href={full[i].src} data-index={i} aria-label={`Відкрити фото ${i + 1}`}>
+              <Image src={src} alt={`Вантажівка автопарку, фото ${i + 1}`} widths={[400, 700]} sizes="(min-width: 900px) 33vw, 50vw" />
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
+
+  <dialog class="lightbox" aria-label="Перегляд фото">
+    <img alt="" />
+    <button class="lb-close" type="button" aria-label="Закрити"><Icon name="close" size={28} /></button>
+    <button class="lb-prev" type="button" aria-label="Попереднє"><Icon name="left" size={32} /></button>
+    <button class="lb-next" type="button" aria-label="Наступне"><Icon name="right" size={32} /></button>
+  </dialog>
 </Layout>
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('.lightbox')!;
+  const img = dlg.querySelector('img')!;
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.gallery a')];
+  let idx = 0;
+  const show = (i: number) => {
+    idx = (i + links.length) % links.length;
+    img.src = links[idx].href;
+    img.alt = links[idx].querySelector('img')?.alt ?? '';
+  };
+  links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); show(i); dlg.showModal(); }));
+  dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+  dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(idx - 1));
+  dlg.querySelector('.lb-next')!.addEventListener('click', () => show(idx + 1));
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  document.addEventListener('keydown', (e) => {
+    if (!dlg.open) return;
+    if (e.key === 'ArrowLeft') show(idx - 1);
+    if (e.key === 'ArrowRight') show(idx + 1);
+  });
+</script>

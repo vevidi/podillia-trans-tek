@@ -1,0 +1,10 @@
+---
+// Заголовок секції: друга частина виділяється синім, як у референсі.
+interface Props { title: [string, string] | string[]; eyebrow?: string; center?: boolean; light?: boolean; as?: 'h1' | 'h2' }
+const { title, eyebrow, center = false, light = false, as: Tag = 'h2' } = Astro.props;
+const [first, accent] = title;
+---
+<div class:list={['heading', { center, light }]}>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <Tag>{first}{accent && ' '}{accent && <span class="accent">{accent}</span>}</Tag>
+</div>

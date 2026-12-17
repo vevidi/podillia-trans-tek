@@ -1,0 +1,25 @@
+---
+// Форма поки без бекенду: підключити Formspree / Telegram-бот / власний API.
+interface Props { dark?: boolean }
+const { dark = false } = Astro.props;
+---
+<form class:list={['contact-form', { dark }]} data-contact-form>
+  <div class="row">
+    <label><span>Ваше ім’я</span><input name="name" type="text" autocomplete="name" required /></label>
+    <label><span>Телефон</span><input name="phone" type="tel" autocomplete="tel" required /></label>
+  </div>
+  <label><span>Email</span><input name="email" type="email" autocomplete="email" /></label>
+  <label><span>Маршрут і опис вантажу</span><textarea name="message" rows="4"></textarea></label>
+  <button class="btn" type="submit">Надіслати заявку</button>
+  <p class="form-note" role="status" hidden>Дякуємо! Форма поки працює в демо-режимі — зателефонуйте нам, будь ласка.</p>
+</form>
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const note = form.querySelector<HTMLElement>('.form-note');
+      if (note) note.hidden = false;
+      form.reset();
+    });
+  });
+</script>

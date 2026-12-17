@@ -1,22 +1,134 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import Heading from '../components/Heading.astro';
+import Icon from '../components/Icon.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { photos } from '../photos';
+import { url } from '../nav';
+import { company, stats, services, advantages, steps, faq } from '../data/site';
+const roman = ['I', 'II', 'III', 'IV'];
 ---
-<Layout title="Головна">
-  <section id="hero">
-    <h1>Заголовок головної сторінки</h1>
-    <p>Короткий опис / підзаголовок.</p>
-    <div class="placeholder">Hero-зображення</div>
-  </section>
-  <section id="features">
-    <h2>Переваги</h2>
-    <div class="grid">
-      <div class="placeholder">Перевага 1</div>
-      <div class="placeholder">Перевага 2</div>
-      <div class="placeholder">Перевага 3</div>
+<Layout title="Podillia Trans Tek — вантажні перевезення">
+  <section class="hero">
+    <Image src={photos['truck-13']} alt="" widths={[800, 1200, 1600]} sizes="100vw" class="bg" loading="eager" fetchpriority="high" />
+    <div class="container hero-content">
+      <p class="eyebrow light">Вантажні перевезення Україна — Європа</p>
+      <h1>Доставляємо ваші вантажі <span class="accent">вчасно та надійно</span></h1>
+      <p class="lead">Власний автопарк тягачів Scania, міжнародні та внутрішні рейси, повний супровід документів.</p>
+      <div class="actions">
+        <a class="btn btn-lg" href={url('contacts/#form')}>Розрахувати перевезення</a>
+        <a class="btn btn-lg btn-outline-light" href={url('services/')}>Наші послуги</a>
+      </div>
     </div>
   </section>
-  <section id="cta">
-    <h2>Заклик до дії</h2>
-    <div class="placeholder">Кнопка / форма</div>
+
+  <section class="stats-wrap">
+    <div class="container stats">
+      {stats.map((s) => (
+        <div class="stat card">
+          <Icon name={s.icon} size={44} class="stat-icon" />
+          <strong>{s.value}</strong>
+          <span>{s.label}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container about">
+      <div>
+        <Heading eyebrow="Про компанію" title={['Podillia', 'Trans Tek']} />
+        <p>Podillia Trans Tek — транспортна компанія з Поділля, яка спеціалізується на вантажних перевезеннях по Україні та країнах Європи. Ми працюємо з власним автопарком і командою досвідчених водіїв та логістів.</p>
+        <p>Наша мета — зробити перевезення для клієнта простим і передбачуваним: чіткі терміни, фіксована вартість, постійний зв’язок і повний пакет документів.</p>
+        <a class="btn" href={url('about/')}>Детальніше</a>
+      </div>
+      <div class="framed">
+        <Image src={photos['truck-04']} alt="Тягач Scania з тентовим напівпричепом" widths={[600, 1000]} sizes="(min-width: 900px) 50vw, 100vw" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section pt-0">
+    <div class="container service-list">
+      {services.map((s, i) => (
+        <article class:list={['service-row', { reverse: i % 2 === 1 }]}>
+          <Image src={photos[s.photo]} alt="" widths={[500, 900]} sizes="(min-width: 900px) 40vw, 100vw" />
+          <div class="service-body">
+            <h3>{s.title[0]} <span class="accent">{s.title[1]}</span></h3>
+            <p>{s.text}</p>
+            <a class="btn" href={url('services/')}>Детальніше</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section soft">
+    <div class="container">
+      <Heading title={['Наші', 'переваги']} center />
+      <div class="grid-3">
+        {advantages.map((a) => (
+          <div class="feature card">
+            <Icon name={a.icon} size={44} class="feature-icon" />
+            <h3>{a.title}</h3>
+            <p>{a.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="banner">
+    <Image src={photos['truck-10']} alt="" widths={[800, 1600]} sizes="100vw" class="bg" />
+    <div class="container center">
+      <Heading title={['Наш', 'автопарк']} center light />
+      <p>Тягачі Scania та тентові напівпричепи об’ємом 90 м³ — готові до рейсів по Україні та Європі.</p>
+      <a class="btn btn-lg" href={url('gallery/')}>Переглянути галерею</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <Heading title={['Як ми', 'працюємо']} center />
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li class="step card">
+            <span class="step-num">Етап {roman[i]}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section soft">
+    <div class="container narrow">
+      <Heading title={['Часті', 'запитання']} center />
+      <div class="faq">
+        {faq.map((f, i) => (
+          <details open={i === 0}>
+            <summary>{f.q}<Icon name="chevron" size={20} /></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact-split">
+    <div class="container split">
+      <div>
+        <Heading title={['Напишіть', 'нам']} />
+        <p>Залиште заявку — менеджер зв’яжеться з вами, уточнить деталі та розрахує вартість перевезення.</p>
+        <ul class="contact-list">
+          <li><Icon name="phone" /><a href={company.phoneHref}>{company.phone}</a></li>
+          <li><Icon name="mail" /><a href={`mailto:${company.email}`}>{company.email}</a></li>
+          <li><Icon name="pin" />{company.address}</li>
+        </ul>
+      </div>
+      <ContactForm />
+    </div>
   </section>
 </Layout>

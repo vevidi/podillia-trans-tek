@@ -1,13 +1,29 @@
 ---
 import { nav, url } from '../nav';
+import { company } from '../data/site';
+import Icon from './Icon.astro';
 const current = Astro.url.pathname.replace(/\/$/, '');
 ---
+<div class="topbar">
+  <div class="container">
+    <span class="topbar-tagline">{company.tagline}</span>
+    <div class="topbar-links">
+      <a href={company.phoneHref}><Icon name="phone" size={16} />{company.phone}</a>
+      <a href={`mailto:${company.email}`} class="hide-sm"><Icon name="mail" size={16} />{company.email}</a>
+      <a href={company.telegram} aria-label="Telegram" class="round"><Icon name="send" size={14} /></a>
+      <a href={company.viber} aria-label="Viber" class="round"><Icon name="chat" size={14} /></a>
+    </div>
+  </div>
+</div>
 <header class="site-header">
   <div class="container">
     <a class="logo" href={url('')} aria-label="Podillia Trans Tek — на головну">
       <img src={url('logo.svg')} alt="Podillia Trans Tek" width="216" height="44" />
     </a>
-    <nav>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Меню">
+      <Icon name="menu" class="i-open" /><Icon name="close" class="i-close" />
+    </button>
+    <nav id="main-nav" class="main-nav">
       <ul>
         {nav.map((item) => {
           const href = url(item.href);
@@ -15,6 +31,15 @@ const current = Astro.url.pathname.replace(/\/$/, '');
           return <li><a href={href} aria-current={active ? 'page' : undefined}>{item.label}</a></li>;
         })}
       </ul>
+      <a class="btn" href={url('contacts/#form')}>Зв’язатися</a>
     </nav>
   </div>
 </header>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  btn?.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('nav-open', open);
+  });
+</script>

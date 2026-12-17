@@ -1,13 +1,46 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Heading from '../components/Heading.astro';
+import { photos } from '../photos';
+import { url } from '../nav';
+import { services, steps } from '../data/site';
+const roman = ['I', 'II', 'III', 'IV'];
 ---
-<Layout title="Послуги">
-  <h1>Послуги</h1>
-  <section id="services">
-    <div class="grid">
-      <div class="placeholder">Послуга 1</div>
-      <div class="placeholder">Послуга 2</div>
-      <div class="placeholder">Послуга 3</div>
+<Layout title="Послуги — Podillia Trans Tek">
+  <PageHero title="Послуги" image={photos['truck-11']} />
+
+  <section class="section">
+    <div class="container service-list">
+      {services.map((s, i) => (
+        <article class:list={['service-row', { reverse: i % 2 === 1 }]}>
+          <Image src={photos[s.photo]} alt="" widths={[500, 900]} sizes="(min-width: 900px) 40vw, 100vw" />
+          <div class="service-body">
+            <h2>{s.title[0]} <span class="accent">{s.title[1]}</span></h2>
+            <p>{s.text}</p>
+            <a class="btn" href={url('contacts/#form')}>Замовити</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section soft">
+    <div class="container">
+      <Heading title={['Як ми', 'працюємо']} center />
+      <ol class="steps">
+        {steps.map((s, i) => (
+          <li class="step card"><span class="step-num">Етап {roman[i]}</span><h3>{s.title}</h3><p>{s.text}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container cta-inner">
+      <h2>Розрахуємо вартість за 15 хвилин</h2>
+      <a class="btn btn-lg btn-white" href={url('contacts/#form')}>Залишити заявку</a>
     </div>
   </section>
 </Layout>

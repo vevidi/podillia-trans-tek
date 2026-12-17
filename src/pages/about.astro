@@ -1,15 +1,70 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Heading from '../components/Heading.astro';
+import Icon from '../components/Icon.astro';
+import { photos } from '../photos';
+import { url } from '../nav';
+import { stats, advantages } from '../data/site';
 ---
-<Layout title="Про нас">
-  <h1>Про нас</h1>
-  <section id="story"><h2>Наша історія</h2><div class="placeholder">Текст про компанію</div></section>
-  <section id="team">
-    <h2>Команда</h2>
-    <div class="grid">
-      <div class="placeholder">Член команди</div>
-      <div class="placeholder">Член команди</div>
-      <div class="placeholder">Член команди</div>
+<Layout title="Про нас — Podillia Trans Tek">
+  <PageHero title="Про нас" image={photos['truck-14']} />
+
+  <section class="section">
+    <div class="container about">
+      <div>
+        <Heading eyebrow="Хто ми" title={['Транспортна компанія', 'з Поділля']} />
+        <p>Podillia Trans Tek виконує міжнародні та внутрішні вантажні перевезення. За роки роботи ми побудували власний автопарк, команду водіїв і логістів, а також мережу партнерів в Україні та Європі.</p>
+        <p>Ми цінуємо довгострокову співпрацю: більшість наших клієнтів — це компанії, які працюють з нами роками.</p>
+      </div>
+      <div class="framed">
+        <Image src={photos['truck-08']} alt="Тягач Scania компанії" widths={[500, 900]} sizes="(min-width: 900px) 50vw, 100vw" class="tall" />
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-wrap static">
+    <div class="container stats">
+      {stats.map((s) => (
+        <div class="stat card"><Icon name={s.icon} size={44} class="stat-icon" /><strong>{s.value}</strong><span>{s.label}</span></div>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split">
+      <div>
+        <Heading title={['Наша', 'місія']} />
+        <p>Робити вантажні перевезення простими, прозорими й передбачуваними для кожного клієнта — від невеликого бізнесу до великих виробників.</p>
+      </div>
+      <div>
+        <Heading title={['Наші', 'цінності']} />
+        <ul class="checks">
+          <li><strong>Надійність.</strong> Виконуємо зобов’язання та дотримуємось термінів.</li>
+          <li><strong>Прозорість.</strong> Фіксовані умови й постійний зв’язок.</li>
+          <li><strong>Безпека.</strong> Справна техніка, страхування вантажу.</li>
+          <li><strong>Команда.</strong> Досвідчені водії та логісти.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section soft">
+    <div class="container">
+      <Heading title={['Чому обирають', 'нас']} center />
+      <div class="grid-3">
+        {advantages.map((a) => (
+          <div class="feature card"><Icon name={a.icon} size={44} class="feature-icon" /><h3>{a.title}</h3><p>{a.text}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container cta-inner">
+      <h2>Потрібно перевезти вантаж?</h2>
+      <a class="btn btn-lg btn-white" href={url('contacts/#form')}>Залишити заявку</a>
     </div>
   </section>
 </Layout>

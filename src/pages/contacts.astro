@@ -1,9 +1,43 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import Heading from '../components/Heading.astro';
+import Icon from '../components/Icon.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { photos } from '../photos';
+import { company } from '../data/site';
+const cards = [
+  { icon: 'phone', title: 'Телефон', value: company.phone, href: company.phoneHref },
+  { icon: 'mail', title: 'Email', value: company.email, href: `mailto:${company.email}` },
+  { icon: 'pin', title: 'Адреса', value: company.address },
+  { icon: 'clock', title: 'Графік роботи', value: company.hours },
+];
 ---
-<Layout title="Контакти">
-  <h1>Контакти</h1>
-  <section id="info"><h2>Як нас знайти</h2><div class="placeholder">Адреса, телефон, email</div></section>
-  <section id="form"><h2>Напишіть нам</h2><div class="placeholder">Форма зворотного зв'язку</div></section>
-  <section id="map"><div class="placeholder">Карта</div></section>
+<Layout title="Контакти — Podillia Trans Tek">
+  <PageHero title="Контакти" image={photos['truck-12']} />
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-4">
+        {cards.map((c) => (
+          <div class="feature card">
+            <Icon name={c.icon} size={40} class="feature-icon" />
+            <h3>{c.title}</h3>
+            <p>{c.href ? <a href={c.href}>{c.value}</a> : c.value}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section soft" id="form">
+    <div class="container split">
+      <div>
+        <Heading title={['Залиште', 'заявку']} />
+        <p>Опишіть маршрут і вантаж — ми зв’яжемося з вами протягом робочого дня та розрахуємо вартість.</p>
+        <div class="map-placeholder"><Icon name="pin" size={40} /><span>Тут буде карта</span></div>
+      </div>
+      <ContactForm />
+    </div>
+  </section>
 </Layout>

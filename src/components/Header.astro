@@ -4,7 +4,9 @@ const current = Astro.url.pathname.replace(/\/$/, '');
 ---
 <header class="site-header">
   <div class="container">
-    <a class="logo" href={url('')}>Logo</a>
+    <a class="logo" href={url('')} aria-label="Podillia Trans Tek — на головну">
+      <img src={url('logo.svg')} alt="Podillia Trans Tek" width="216" height="44" />
+    </a>
     <nav>
       <ul>
         {nav.map((item) => {

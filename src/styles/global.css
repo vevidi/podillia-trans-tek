@@ -7,7 +7,8 @@ main { flex: 1; padding-block: 2rem; }
 .site-header ul { list-style: none; display: flex; gap: 1rem; margin: 0; padding: 0; flex-wrap: wrap; }
 .site-header a { text-decoration: none; color: inherit; }
 .site-header a[aria-current='page'] { font-weight: 700; text-decoration: underline; }
-.logo { font-weight: 700; font-size: 1.25rem; }
+.logo { display: block; line-height: 0; }
+.logo img { height: 44px; width: auto; }
 .site-footer { border-top: 1px solid #ddd; padding-block: 1rem; color: #666; }
 section { padding-block: 1.5rem; }
 .placeholder { border: 2px dashed #ccc; padding: 2rem; text-align: center; color: #888; }

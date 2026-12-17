@@ -8,9 +8,6 @@ export const company = {
   email: 'info@example.com',
   address: 'м. Хмельницький, вул. Прикладна, 1',
   hours: 'Пн–Пт: 9:00–18:00',
-  telegram: '#',
-  viber: '#',
-  facebook: '#',
 };
 
 export const stats = [

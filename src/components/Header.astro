@@ -10,8 +10,6 @@ const current = Astro.url.pathname.replace(/\/$/, '');
     <div class="topbar-links">
       <a href={company.phoneHref}><Icon name="phone" size={16} />{company.phone}</a>
       <a href={`mailto:${company.email}`} class="hide-sm"><Icon name="mail" size={16} />{company.email}</a>
-      <a href={company.telegram} aria-label="Telegram" class="round"><Icon name="send" size={14} /></a>
-      <a href={company.viber} aria-label="Viber" class="round"><Icon name="chat" size={14} /></a>
     </div>
   </div>
 </div>

@@ -1,10 +1,10 @@
-# astro-landing
+# Podillia Trans Tek
 
-Лендінг на [Astro](https://astro.build): Головна, Про нас, Послуги, Галерея, Контакти.
+Сайт Podillia Trans Tek на [Astro](https://astro.build): Головна, Про нас, Послуги, Галерея, Контакти.
 
 ```sh
 npm install
-npm run dev      # http://localhost:4321/astro-landing/
+npm run dev      # http://localhost:4321/podillia-trans-tek/
 npm run build
 ```
 

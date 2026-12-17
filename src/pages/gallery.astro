@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+const items = Array.from({ length: 9 }, (_, i) => i + 1);
+---
+<Layout title="Галерея">
+  <h1>Галерея</h1>
+  <section id="gallery">
+    <div class="grid">
+      {items.map((n) => <div class="placeholder">Фото {n}</div>)}
+    </div>
+  </section>
+</Layout>

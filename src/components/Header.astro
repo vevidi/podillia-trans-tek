@@ -1,0 +1,18 @@
+---
+import { nav, url } from '../nav';
+const current = Astro.url.pathname.replace(/\/$/, '');
+---
+<header class="site-header">
+  <div class="container">
+    <a class="logo" href={url('')}>Logo</a>
+    <nav>
+      <ul>
+        {nav.map((item) => {
+          const href = url(item.href);
+          const active = href.replace(/\/$/, '') === current;
+          return <li><a href={href} aria-current={active ? 'page' : undefined}>{item.label}</a></li>;
+        })}
+      </ul>
+    </nav>
+  </div>
+</header>

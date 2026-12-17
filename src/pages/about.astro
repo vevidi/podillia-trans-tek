@@ -1,5 +1,4 @@
 ---
-import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import Heading from '../components/Heading.astro';
@@ -19,7 +18,9 @@ import { stats, advantages } from '../data/site';
         <p>Ми цінуємо довгострокову співпрацю: більшість наших клієнтів — це компанії, які працюють з нами роками.</p>
       </div>
       <div class="framed">
-        <Image src={photos['truck-08']} alt="Тягач Scania компанії" widths={[500, 900]} sizes="(min-width: 900px) 50vw, 100vw" class="tall" />
+        <video autoplay muted loop playsinline preload="metadata" poster={url('video/about.jpg')} width="768" height="576" aria-label="Тягач Podillia Trans Tek у рейсі" data-bg-video>
+          <source src={url('video/about.mp4')} type="video/mp4" />
+        </video>
       </div>
     </div>
   </section>

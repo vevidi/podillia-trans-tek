@@ -21,5 +21,11 @@ const { title, description = 'Podillia Trans Tek — міжнародні та �
     <Header />
     <main><slot /></main>
     <Footer />
+    <script>
+      // Повага до налаштування «зменшити рух»: фонові відео не програються.
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll<HTMLVideoElement>('video[data-bg-video]').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
+      }
+    </script>
   </body>
 </html>

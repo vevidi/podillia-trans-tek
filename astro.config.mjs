@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://roma-vvd.github.io',
+  site: 'https://vevidi.github.io',
   base: '/astro-landing',
   trailingSlash: 'ignore',
 });

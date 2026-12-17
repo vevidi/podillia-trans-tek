@@ -6,6 +6,7 @@ import Heading from '../components/Heading.astro';
 import Icon from '../components/Icon.astro';
 import { photos, gallery } from '../photos';
 const full = await Promise.all(gallery.map((src) => getImage({ src, width: 1600 })));
+const mini = await Promise.all(gallery.map((src) => getImage({ src, width: 160 })));
 ---
 <Layout title="Галерея — Podillia Trans Tek">
   <PageHero title="Галерея" image={photos['truck-13']} />
@@ -15,9 +16,10 @@ const full = await Promise.all(gallery.map((src) => getImage({ src, width: 1600 
       <Heading title={['Наш', 'автопарк']} center />
       <ul class="gallery">
         {gallery.map((src, i) => (
-          <li>
-            <a href={full[i].src} data-index={i} aria-label={`Відкрити фото ${i + 1}`}>
+          <li style={`--d:${(i % 3) * 90}ms`}>
+            <a href={full[i].src} data-w={full[i].attributes.width} data-h={full[i].attributes.height} aria-label={`Відкрити фото ${i + 1}`}>
               <Image src={src} alt={`Вантажівка автопарку, фото ${i + 1}`} widths={[400, 700]} sizes="(min-width: 900px) 33vw, 50vw" />
+              <span class="zoom" aria-hidden="true"><Icon name="zoom" size={26} /></span>
             </a>
           </li>
         ))}
@@ -26,30 +28,171 @@ const full = await Promise.all(gallery.map((src) => getImage({ src, width: 1600 
   </section>
 
   <dialog class="lightbox" aria-label="Перегляд фото">
-    <img alt="" />
-    <button class="lb-close" type="button" aria-label="Закрити"><Icon name="close" size={28} /></button>
-    <button class="lb-prev" type="button" aria-label="Попереднє"><Icon name="left" size={32} /></button>
-    <button class="lb-next" type="button" aria-label="Наступне"><Icon name="right" size={32} /></button>
+    <div class="lb-bg"></div>
+    <div class="lb-stage">
+      <img class="lb-img" alt="" />
+      <img class="lb-img" alt="" />
+    </div>
+    <div class="lb-ui">
+      <span class="lb-counter" aria-live="polite"></span>
+      <button class="lb-btn lb-close" type="button" aria-label="Закрити"><Icon name="close" size={26} /></button>
+      <button class="lb-btn lb-prev" type="button" aria-label="Попереднє фото"><Icon name="left" size={30} /></button>
+      <button class="lb-btn lb-next" type="button" aria-label="Наступне фото"><Icon name="right" size={30} /></button>
+      <div class="lb-strip">
+        {mini.map((m, i) => (
+          <button type="button" data-i={i} aria-label={`Фото ${i + 1}`}><img src={m.src} alt="" loading="lazy" /></button>
+        ))}
+      </div>
+    </div>
   </dialog>
 </Layout>
+
 <script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const T = (ms: number) => (reduce ? 0 : ms);
+  const EASE = 'cubic-bezier(.2,.8,.2,1)';
+
+  // Поява мініатюр під час прокрутки
+  const grid = document.querySelector<HTMLUListElement>('.gallery')!;
+  grid.classList.add('js-reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  grid.querySelectorAll('li').forEach((li) => io.observe(li));
+
+  // Лайтбокс
   const dlg = document.querySelector<HTMLDialogElement>('.lightbox')!;
-  const img = dlg.querySelector('img')!;
+  const bg = dlg.querySelector<HTMLElement>('.lb-bg')!;
+  const stage = dlg.querySelector<HTMLElement>('.lb-stage')!;
+  const ui = dlg.querySelector<HTMLElement>('.lb-ui')!;
+  const imgs = [...dlg.querySelectorAll<HTMLImageElement>('.lb-img')];
+  const counter = dlg.querySelector<HTMLElement>('.lb-counter')!;
+  const strip = [...dlg.querySelectorAll<HTMLButtonElement>('.lb-strip button')];
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.gallery a')];
-  let idx = 0;
-  const show = (i: number) => {
-    idx = (i + links.length) % links.length;
-    img.src = links[idx].href;
-    img.alt = links[idx].querySelector('img')?.alt ?? '';
-  };
-  links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); show(i); dlg.showModal(); }));
-  dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
-  dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(idx - 1));
-  dlg.querySelector('.lb-next')!.addEventListener('click', () => show(idx + 1));
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  const items = links.map((a) => ({
+    full: a.href, w: Number(a.dataset.w), h: Number(a.dataset.h),
+    thumb: a.querySelector('img')!, alt: a.querySelector('img')!.alt,
+  }));
+  const n = items.length;
+  let idx = 0, cur = 0, busy = false;
+  const el = () => imgs[cur];
+
+  const load = (src: string) => new Promise<void>((res) => { const i = new Image(); i.onload = i.onerror = () => res(); i.src = src; });
+
+  function fit(img: HTMLImageElement, it: (typeof items)[number]) {
+    const cs = getComputedStyle(stage);
+    const aw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const ah = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    const s = Math.min(aw / it.w, ah / it.h, 1);
+    img.style.width = `${it.w * s}px`;
+    img.style.height = `${it.h * s}px`;
+  }
+
+  // Трансформація «з мініатюри»: масштаб як object-fit: cover + обрізка clip-path
+  function flipFrom(thumb: DOMRect, box: DOMRect) {
+    const s = Math.max(thumb.width / box.width, thumb.height / box.height);
+    const dx = thumb.left + thumb.width / 2 - (box.left + box.width / 2);
+    const dy = thumb.top + thumb.height / 2 - (box.top + box.height / 2);
+    const ix = (box.width - thumb.width / s) / 2, iy = (box.height - thumb.height / s) / 2;
+    return { transform: `translate(${dx}px, ${dy}px) scale(${s})`, clipPath: `inset(${iy}px ${ix}px round ${6 / s}px)` };
+  }
+  const settled = { transform: 'none', clipPath: 'inset(0px 0px round 6px)' };
+
+  function setActive() {
+    counter.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+    strip.forEach((b, i) => b.toggleAttribute('aria-current', i === idx));
+    strip[idx].scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
+    [idx - 1, idx + 1].forEach((j) => load(items[(j + n) % n].full));
+  }
+
+  async function open(i: number) {
+    if (busy) return;
+    busy = true; idx = i;
+    const it = items[i], img = el();
+    imgs.forEach((m) => { m.style.opacity = m === img ? '1' : '0'; });
+    img.src = it.thumb.currentSrc || it.thumb.src; img.alt = it.alt;
+    dlg.showModal();
+    document.documentElement.classList.add('lb-lock');
+    fit(img, it);
+    setActive();
+    const from = flipFrom(it.thumb.getBoundingClientRect(), img.getBoundingClientRect());
+    it.thumb.style.visibility = 'hidden';
+    bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T(400), easing: 'ease-out', fill: 'both' });
+    ui.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: T(350), delay: T(200), easing: EASE, fill: 'both' });
+    await img.animate([from, settled], { duration: T(550), easing: EASE }).finished;
+    it.thumb.style.visibility = '';
+    busy = false;
+    await load(it.full);
+    if (idx === i && dlg.open) img.src = it.full;
+  }
+
+  const go = (d: number) => show((idx + d + n) % n, d);
+
+  async function show(ni: number, d: number) {
+    if (busy || !dlg.open || ni === idx) return;
+    busy = true;
+    const it = items[ni];
+    await load(it.full);
+    const out = el();
+    cur = 1 - cur;
+    const inn = el();
+    inn.src = it.full; inn.alt = it.alt; fit(inn, it); inn.style.opacity = '1';
+    idx = ni; setActive();
+    const a1 = out.animate(
+      [{ transform: 'none', opacity: 1, filter: 'blur(0)' }, { transform: `translateX(${-d * 90}px) scale(.9) rotateY(${d * 12}deg)`, opacity: 0, filter: 'blur(4px)' }],
+      { duration: T(450), easing: EASE, fill: 'forwards' },
+    );
+    const a2 = inn.animate(
+      [{ transform: `translateX(${d * 90}px) scale(1.06) rotateY(${-d * 12}deg)`, opacity: 0, filter: 'blur(8px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }],
+      { duration: T(520), easing: EASE },
+    );
+    await Promise.all([a1.finished, a2.finished]);
+    out.style.opacity = '0';
+    a1.cancel();
+    busy = false;
+  }
+
+  async function close() {
+    if (busy || !dlg.open) return;
+    busy = true;
+    const it = items[idx], img = el();
+    const r = it.thumb.getBoundingClientRect();
+    const visible = r.bottom > 0 && r.top < innerHeight;
+    const to = visible
+      ? flipFrom(r, img.getBoundingClientRect())
+      : { transform: 'scale(.85)', clipPath: 'inset(0px 0px round 6px)', opacity: 0 };
+    if (visible) it.thumb.style.visibility = 'hidden';
+    ui.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T(200), fill: 'forwards' });
+    bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T(450), easing: 'ease-in', fill: 'forwards' });
+    await img.animate([settled, to], { duration: T(450), easing: EASE, fill: 'forwards' }).finished;
+    dlg.close();
+    it.thumb.style.visibility = '';
+    document.documentElement.classList.remove('lb-lock');
+    [bg, ui, ...imgs].forEach((x) => x.getAnimations().forEach((a) => a.cancel()));
+    busy = false;
+  }
+
+  links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); open(i); }));
+  dlg.querySelector('.lb-close')!.addEventListener('click', close);
+  dlg.querySelector('.lb-prev')!.addEventListener('click', () => go(-1));
+  dlg.querySelector('.lb-next')!.addEventListener('click', () => go(1));
+  strip.forEach((b, i) => b.addEventListener('click', () => show(i, i > idx ? 1 : -1)));
+  bg.addEventListener('click', close);
+  stage.addEventListener('click', (e) => { if (e.target === stage) close(); });
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   document.addEventListener('keydown', (e) => {
     if (!dlg.open) return;
-    if (e.key === 'ArrowLeft') show(idx - 1);
-    if (e.key === 'ArrowRight') show(idx + 1);
+    if (e.key === 'ArrowLeft') go(-1);
+    if (e.key === 'ArrowRight') go(1);
+  });
+  addEventListener('resize', () => { if (dlg.open) fit(el(), items[idx]); });
+
+  // Свайп на телефоні
+  let sx = 0, sy = 0;
+  stage.addEventListener('pointerdown', (e) => { sx = e.clientX; sy = e.clientY; });
+  stage.addEventListener('pointerup', (e) => {
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+    else if (dy > 90) close();
   });
 </script>
